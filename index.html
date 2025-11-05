@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Sarıkamış Etkileşimli Harita</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Leaflet CSS (harita kütüphanesi) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+    }
+
+    header {
+      padding: 12px 16px;
+      background: #0d5c00;
+      color: white;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    main {
+      padding: 10px 16px 20px;
+    }
+
+    #map {
+      width: 100%;
+      height: 700px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    #info-box {
+      margin-top: 16px;
+      background: white;
+      border-radius: 8px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    #info-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    #info-text {
+      margin: 0 0 10px;
+      line-height: 1.4;
+      font-size: 0.95rem;
+    }
+
+    #info-audio {
+      width: 100%;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+	
+	.point-label {
+	  background-color: rgba(255, 255, 255, 0.85);
+	  color: #111;
+	  font-weight: 500;
+	  font-size: 11px;
+	  border: 1px solid #ddd;
+	  border-radius: 4px;
+	  padding: 2px 6px;
+	  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+	}
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sarıkamış Şehitleri Turizm Koridoru</h1>
+  </header>
+
+  <main>
+    <div id="map"></div>
+
+    <div id="info-box">
+      <h2 id="info-title">Haritadaki bir noktaya tıklayın</h2>
+	  <audio id="info-audio" controls style="display: none;">
+        <source id="info-audio-source" src="" type="audio/mpeg">
+        Tarayıcınız ses oynatmayı desteklemiyor.
+      </audio>
+      <p id="info-text">
+        Sarıkamış’taki önemli noktaları dinlemek için harita üzerindeki işaretçilere tıklayın.
+      </p>
+      <div class="hint">
+        İpucu: Bir başka noktaya tıkladığınızda açıklama ve ses otomatik olarak güncellenecektir.
+      </div>
+    </div>
+  </main>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <script>
+    // 1) HARİTAYI OLUŞTUR
+    // Sarıkamış civarına odaklan (koordinatlar gerektiğinde hassaslaştırılabilir)
+    var map = L.map('map').setView([40.450, 42.500], 11);
+
+    // OpenStreetMap katmanı
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap katkıda bulunanlar'
+    }).addTo(map);
+
+    // 2) NOKTA VERİLERİNİ TANIMLA
+    // BURAYI KENDİ NOKTALARINA GÖRE DÜZENLE
+    var points = [
+      {
+        name: 'Son Müfreze Tepesi',
+        lat: 40.3352785,
+        lng: 42.5625609,
+        audio: 'audio/son-mufreze.mp3', // kendi ses dosyana göre değiştir
+        description: 'Açıklama1'
+      },
+      {
+        name: 'Şehit Veren Ağaçlar Tepesi',
+        lat: 40.3665778,
+        lng: 42.5286777,
+        audio: 'audio/sehit-veren-agaclar.mp3',
+        description: 'Açıklama2'
+      },
+	  {
+        name: 'Körler Tepesi',
+        lat: 40.4213060,
+        lng: 42.4453490,
+        audio: 'audio/kor-tepe.mp3',
+        description: 'Açıklama3'
+      },
+	  {
+        name: 'Yaşlanan Kalpler Köyü',
+        lat: 40.4285490,
+        lng: 42.3487777,
+        audio: 'audio/yaslanan-kalpler-koyu.mp3',
+        description: 'Açıklama4'
+      },
+	  {
+        name: 'Herle Ahırları',
+        lat: 40.5213481,
+        lng: 42.5736366,
+        audio: 'audio/herle-ahirlari.mp3',
+        description: 'Açıklama5'
+      },
+	  {
+        name: 'Kurtlar Tepesi',
+        lat: 40.5385499,
+        lng: 42.5618510,
+        audio: 'audio/kurtlar-tepesi.mp3',
+        description: 'Açıklama6'
+      },
+	  {
+        name: 'Kardan Mezarlar',
+        lat: 40.5632661,
+        lng: 42.5325682,
+        audio: 'audio/kardan-mezarlar.mp3',
+        description: 'Açıklama7'
+      }
+    ];
+
+    // 3) ALTTAKİ BİLGİ KUTUSU ELEMANLARINI SEÇ
+    var infoTitleEl = document.getElementById('info-title');
+    var infoTextEl = document.getElementById('info-text');
+    var audioEl = document.getElementById('info-audio');
+    var audioSourceEl = document.getElementById('info-audio-source');
+
+    // 4) HER NOKTA İÇİN HARİTAYA İŞARETÇİ EKLE
+    points.forEach(function (p) {
+      var marker = L.marker([p.lat, p.lng]).addTo(map);
+
+      // Üzerine gelince küçük etiket göster (isim)
+      marker.bindTooltip(p.name, {
+        permanent: true,
+        direction: 'right',
+		offset: [0, -15]
+      });
+
+      // Tıklandığında:
+      marker.on('click', function () {
+        // Başlık ve açıklama metnini güncelle
+        infoTitleEl.textContent = p.name;
+        infoTextEl.textContent = p.description;
+
+        // Ses dosyasını güncelle
+        audioSourceEl.src = p.audio;
+        audioEl.style.display = 'block'; // görünür yap
+        audioEl.load();                  // yeni dosyayı yükle
+        audioEl.play().catch(function (err) {
+          // Otomatik oynatma engellenirse sorun değil, kullanıcı Play'e basar
+          console.log('Otomatik oynatma engellendi:', err);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
