@@ -38,7 +38,7 @@
 
     #map {
       width: 100%;
-      height: 600px;
+      height: 650px;
       border-radius: 8px;
       overflow: hidden;
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
@@ -85,6 +85,100 @@
 	  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
 	}
 	
+	#info-content {
+	  display: flex;
+	  flex-direction: row;
+	  gap: 16px;
+	  flex-wrap: wrap;
+	}
+
+	#info-text-area {
+	  flex: 1;
+	  min-width: 250px;
+	}
+
+	#info-media {
+	  flex: 1;
+	  min-width: 220px;
+	  text-align: center;
+	}
+
+	#info-image {
+	  width: 100%;
+	  max-width: 320px;
+	  border-radius: 8px;
+	  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+	}
+
+	#info-caption {
+	  font-size: 0.85rem;
+	  color: #555;
+	  margin-top: 6px;
+	  font-style: italic;
+	}
+	
+	.map-image-popup {
+	  max-width: 600px;
+	  text-align: center;
+	}
+
+	.map-image-popup img {
+	  width: 100%;
+	  border-radius: 2px;
+	  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+	  margin-left: -20px;
+	}
+	
+	//.map-image-popup img:hover {
+	//  transform: scale(1.4);
+	//  transition: transform 0.3s ease;
+	//  cursor: zoom-in;
+	//}
+
+	.map-image-caption {
+	  font-size: 0.8rem;
+	  color: #f3f4f6;
+	  background: rgba(0,0,0,0.6);
+	  padding: 4px 6px;
+	  border-radius: 4px;
+	}
+	
+	.map-popup-wide {
+	  max-width: 600px !important; /* veya 600px */
+	}
+
+	.map-image-popup {
+	  text-align: center;
+	}
+
+	.map-image-popup img {
+	  width: 100%;
+	  height: auto;
+	  border-radius: 2px;
+	  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+	}
+
+	.map-image-caption {
+	  font-size: 0.85rem;
+	  color: black;
+	  background: rgba(0,0,0,0);
+	  padding: 4px 6px;
+	  border-radius: 4px;
+	  margin-top: 4px;
+	  
+	  /* Scroll için olan kısım */
+	  
+	 max-height: 200px;
+	 overflow-y: auto;
+	 text-align: left;
+	}
+	
+	/* Popup gövdesi ok olmasın */
+	
+	.map-popup-wide .leaflet-popup-tip {
+	 display: none !important;
+	}
+	
   </style>
 </head>
 <body>
@@ -95,19 +189,23 @@
   <main>
     <div id="map"></div>
 
-    <div id="info-box">
-      <h2 id="info-title">Haritadaki bir noktaya tıklayın</h2>
-	  <audio id="info-audio" controls style="display: none;">
+	<div id="info-box">
+  <h2 id="info-title">Haritadaki bir noktaya tıklayın</h2>
+  <div id="info-content">
+   <audio id="info-audio" controls style="display: none;">
         <source id="info-audio-source" src="" type="audio/mpeg">
-        Tarayıcınız ses oynatmayı desteklemiyor.
       </audio>
+    <div id="info-text-area">
       <p id="info-text">
         Sarıkamış’taki önemli noktaları dinlemek için harita üzerindeki işaretçilere tıklayın.
       </p>
-      <div class="hint">
-        İpucu: Bir başka noktaya tıkladığınızda açıklama ve ses otomatik olarak güncellenecektir.
-      </div>
     </div>
+    <div id="info-media" style="display: none;">
+      <img id="info-image" src="" alt="Nokta Görseli">
+      <p id="info-caption"></p>
+    </div>
+  </div>
+</div>
   </main>
 
   <!-- Leaflet JS -->
@@ -165,7 +263,27 @@
         lat: 40.3352785,
         lng: 42.5625609,
         audio: 'audio/son-mufreze.mp3', // kendi ses dosyana göre değiştir
-        description: `
+        image: 'images/son-mufreze.jpg',   // 👈 görsel yolu
+		caption: `
+	<p><strong>Son Müfreze Tepesi</strong></p>	
+  <p>Günlerce süren yolculuk, yorgunluk, açlık ve dondurucu soğuktan geriye kalan az sayıdaki asker, Sarıkamış yakınlarına ulaşmış, mevziye girmişti. Sayıları az olsa da, bir iki gün içinde kendileriyle buluşacak destek birliğini büyük bir ümitle bekliyorlardı.</p>
+
+  <p>Her an çatışmaya girecekmiş gibi; parmakları tetikte, gözler pür dikkat düşmanda, kulakları ise komutandan gelecek ateş emrini beklemekteydi. Gönüllerinde ise, tüm zorluklara rağmen sönmeyen bir <strong>zafer ümidi</strong> vardı.</p>
+
+  <p>Az kalmıştı... Bir yandan her an gelecek ateş emri, diğer yandan cesur bir kavuşmanın heyecanı... Ateş etmeyi, savaşmayı ve Sarıkamış’ta zafer ilan etmeyi; günlerce çekilen eziyetin mükâfatını almayı, sıcak adına ne varsa hepsine kavuşmayı bekliyorlardı.</p>
+
+  <p>Fakat <em>eller tetikte, başları silahlarının üzerinde donmuş bir şekilde</em> Rablerine teslim olmuşlardı. Belki de Allah, onların emre itaate gösterdikleri sadakatin karşılığında, bu dünyada verilecek mükâfatı yetersiz görmüş, onları kendi cennetinde ödüllendirmişti.</p>
+
+  <p><strong>Rus Kafkas Ordusu Kurmay Başkan Vekili Dük Aleksandr Pietroviç</strong>, Sarıkamış’ta gördüklerine anılarında şöyle yer vermiştir:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “İlk sırada diz çökmüş dokuz kahraman. Mavzerleriyle nişan almışlar, tetiğe asılmak üzereler ama asılamamışlar...<br><br>
+    İkinci sırada cephane taşıyanlar var. Sandıkları öyle bir avuçlamışlar ki, kâinattan hırslarını almak ister gibiler. Öylesine kaskatı kesilmişler...<br><br>
+    Ve sağ başta Binbaşı Nihat! Dimdik ayakta, başı açık, saçları beyaza boyanmış, gözleri karşıda...<br><br>
+    <strong>Allahuekber Dağları’ndaki son Türk müfrezesini teslim alamadım. Bizden çok evvel, Allah’larına teslim olmuşlardı.</strong>”
+  </blockquote>
+`,
+		description: `
   <p>Günlerce süren yolculuk, yorgunluk, açlık ve dondurucu soğuktan geriye kalan az sayıdaki asker, Sarıkamış yakınlarına ulaşmış, mevziye girmişti. Sayıları az olsa da, bir iki gün içinde kendileriyle buluşacak destek birliğini büyük bir ümitle bekliyorlardı.</p>
 
   <p>Her an çatışmaya girecekmiş gibi; parmakları tetikte, gözler pür dikkat düşmanda, kulakları ise komutandan gelecek ateş emrini beklemekteydi. Gönüllerinde ise, tüm zorluklara rağmen sönmeyen bir <strong>zafer ümidi</strong> vardı.</p>
@@ -189,6 +307,29 @@
         lat: 40.3665778,
         lng: 42.5286777,
         audio: 'audio/sehit-veren-agaclar.mp3',
+		image: 'images/sehit-veren-agaclar.jpg',   // 👈 görsel yolu
+		caption:`
+	<p><strong>Şehit Veren Ağaçlar Tepesi</strong></p>	
+  <p>Ordunun imkânları kısıtlı... Fakat savaş şartlarının ağırlığı daha ölümcül... 9. Kolordudan bir bölük, Sarıkamış yakınlarına gece ulaşıyor fakat beklemeleri gerek...</p>
+
+  <p>Asker ormanın içinde dinlenmek için serbest bırakılıyor. Ne var ki dondurucu soğukta nerede nasıl dinlenecekler? Bir taraftan dondurucu soğuk, bir taraftan açlık ve yorgunluk, bir taraftan etraflarında dişlerini gıcırdatarak gezen aç kurtlar...</p>
+
+  <p>Bir kısım asker hızla komutanın yanına gidip ateş yakmak için izin istediler. Fakat komutan, <em>“Askerler ateş yakmak yok, çadır yok; yerimizi belli edemeyiz.”</em> diyerek izin vermedi.</p>
+
+  <p>Aç, yorgun bir şekilde ve ateş yakma yasağı var, bir de etraflarında dişlerini gıcırdatarak sürüler hâlinde dolaşan aç kurtlar... Onların saldırısından korunmak için birkaç asker üşüyen ellerini son kalan sıcak nefesiyle ısıtıp çevik bir hareketle çam ağacına çıktılar. Askerler kalın dalları bulup üzerlerine oturdular, sırtlarını da ağacın gövdesine yasladılar. Başka çare de yoktu zaten.</p>
+
+  <p>Onları gören diğer askerler güldüler, fakat aynısını kendileri de yaptılar. Bir iki dakika içinde birliğin tümü ağaçlara tırmanmış, birazdan doğacak güneşi beklemeye koyulmuşlardı. Soğuktu ama en azından kurtlar oraya tırmanamıyordu.</p>
+
+  <p>Yorgun, aç ve soğuk bedenlerine hafiften bir uyku bastırdı. <strong>Uyku ki ne uyku!</strong>.. Göz kapakları açılmıyordu, kapandı göz kapakları, uyumuşlardı artık!.. Hem de ne uyku!.. Bir daha dünyaya gözlerini açamadılar.</p>
+
+  <p>Öylesine sessiz ve derinden uyudular ki kimse o huzurlu uykudan uyandıramadı onları. Güneş doğmuş, sabah olmuştu. Ağaçlardaki askerlerin üzerini kar ve buz örtmüştü, görünmüyorlardı.</p>
+
+  <p>Komutan, <em>“Askerler, askerler!..”</em> diyerek seslendi birkaç kere!.. Fakat <em>“Emret komutanım!”</em> sesi çıkmadı hiçbir ağızdan. Etrafına baktı, bulamadı hiçbir askeri.</p>
+
+  <p>Biraz zaman geçmişti, güneş ısıtmıştı etrafı. Çamlardaki cesetler, donun açılmasıyla oldukları yerlerden aşağıya patır patır düşmeye başlamışlardı.</p>
+
+  <p><strong>O yıl çam ağaçları, kozalak yerine şehit veriyordu...</strong></p>
+`,
         description: `
   <p>Ordunun imkânları kısıtlı... Fakat savaş şartlarının ağırlığı daha ölümcül... 9. Kolordudan bir bölük, Sarıkamış yakınlarına gece ulaşıyor fakat beklemeleri gerek...</p>
 
@@ -216,6 +357,29 @@
         lat: 40.4213060,
         lng: 42.4453490,
         audio: 'audio/kor-tepe.mp3',
+		image: 'images/korler-tepesi.jpg',   // 👈 görsel yolu
+		caption:`
+	<p><strong>Körler Tepesi</strong></p>	
+  <p>Harekâtın neredeyse yarısı, askerin bitmek bilmeyen yol yürüyüşlerinden oluşmuştu. Kimi dere yatağından, kimi dağ başından, sağ salim Sarıkamış’a ulaşmak için ilerliyordu.</p>
+
+  <p>Kaynak Köyü yaylasından gelen bir grup asker, tipi nedeniyle yönünü kaybetmiş, daha sarp ve uzun bir yola girmişti. Birbiri ardınca yürüyen askerlerin sesini şiddetli rüzgâr alıp götürüyor, birbirlerini zor duyuyorlardı.</p>
+
+  <p>Karla kaplı, bembeyaz örtülü, uçsuz bucaksız bir yalnızlığın ortasında, bitkin ve şaşkın hâlde ilerliyorlardı. Soğuk, açlık ve yorgunluk, her adımda biraz daha hissediliyordu.</p>
+
+  <p>Bir süre sonra birlikteki bazı askerlerin, <em>“Göremiyorum komutanım, göremiyorum!”</em> diye haykırışlarıyla yürüyüş duraksadı. Herkes ne olduğunu anlamak için başlarına toplandı.</p>
+
+  <p>Askerler <strong>kör olmuştu...</strong> Uzun süre karlara bakmaktan, güneşin karlardan yansıyan ışınları bazılarının gözlerinde kornea yanmasına sebep olmuştu. Bu acı olay, hem bedenlerini hem morallerini yakıp geçmişti.</p>
+
+  <p>Morali bir kat daha bozulan askerler, kör olan arkadaşlarının kollarına girerek onlara refakat ediyor, onların gören gözü oluyordu. Bu hâlde bir hayli yol almış, takatleri tükenmişti ki, kör askerlerden biri:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Komutanım, ben size yük olamam artık! Beni affedin!..”
+  </blockquote>
+
+  <p>diye bağırarak kendini uçurumdan aşağı bıraktı.</p>
+
+  <p><strong>Ve o günden beri bu tepe, vicdanları sızlatan bu askerler yüzünden <em>Kör Tepe</em> olarak anıldı...</strong></p>
+`,
         description: `
   <p>Harekâtın neredeyse yarısı, askerin bitmek bilmeyen yol yürüyüşlerinden oluşmuştu. Kimi dere yatağından, kimi dağ başından, sağ salim Sarıkamış’a ulaşmak için ilerliyordu.</p>
 
@@ -243,6 +407,39 @@
         lat: 40.4285490,
         lng: 42.3487777,
         audio: 'audio/yaslanan-kalpler-koyu.mp3',
+		image: 'images/yaslanan-kalpler.jpg',   // 👈 görsel yolu
+		caption:`
+	<p><strong>Yaşlanan Kalpler Köyü</strong></p>	
+  <p>Ordunun takibini yapan artçı birliklerden bir grup asker, yakınından geçtikleri metruk bir köyde yalnızca bir hanenin bacasından duman tüttüğünü ve penceresinden cılız bir ışığın yayıldığını fark etti.</p>
+
+  <p>Bunca savaşın ardından geride kalan bu hayat belirtisinin, Rusların askeri çekmek için kurduğu bir tuzak olabileceğini düşündüler. Kuşkuyla, dikkatli ve tedbirli bir şekilde eve yaklaştılar. Bu ölüm soğuğunda kim, niye ve neyi bekleyebilirdi ki bu evde?</p>
+
+  <p>Evin üzerindeki, ışık alması için bırakılan ve naylonla kapatılan pencereden içeriye baktıklarında, gördükleri manzara yürek burkucuydu: Evin ortasında yerde hâlsiz bir şekilde yatan onlarca Türk askeri... Ocakta cılız bir ateş, üzerinde yalnız un ve sudan kaynatılıp pelte hâline getirilen tek gıda: <strong>Herle</strong>... Ve askerlerin arasında, üzeri kanlı önlüğüyle bir hekim...</p>
+
+  <p>Bebek besler gibi, elindeki tahtadan kaşıkla kabın içindeki herleyi askerlerin ağzına veriyor; birine, sonra diğerine koşturup duruyordu. İçeri giren askerler bu sahneyi görünce şaşkınlık, üzüntü ve çaresizlik içinde hekime durumu sordular.</p>
+
+  <p>Hekim, yorgun bir sesle cevap verdi:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Bunlar, <strong>kalp yaşlanması hastalığına</strong> yakalanmışlar.”
+  </blockquote>
+
+  <p>Erlerden biri şaşkınlıkla sordu:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Kalp yaşlanması hastalığı nedir, nasıl ortaya çıkar?”
+  </blockquote>
+
+  <p>Hekim, gözleri yerde, acı bir tebessümle şöyle dedi:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Asker gıdasız ve yorgun hâlde, bu dondurucu soğukta yürüyüp kendilerini çok zorlayınca, kalpleri yeterli kanı pompalamak için normalden beş on kat daha fazla çalışmış ve <em>'kalp yaşlanması'</em> denilen bir hastalık meydana gelmiş. Bu yüzden bu askerler aşırı hâlsiz ve bitkin hâlde, ölümü beklemektedirler. Ben de ancak onlara bir bebek gibi bakıyor ve bu herleyi onlara mama gibi yediriyorum.”
+  </blockquote>
+
+  <p>Oradaki erlerin yaşlanan kalpleri daha fazla dayanamadı. Kısa bir zaman sonra, hepsi Rablerine teslim oldu...</p>
+
+  <p><strong>Allah, şehadetlerini kabul eylesin!</strong></p>
+`,
         description: `
   <p>Ordunun takibini yapan artçı birliklerden bir grup asker, yakınından geçtikleri metruk bir köyde yalnızca bir hanenin bacasından duman tüttüğünü ve penceresinden cılız bir ışığın yayıldığını fark etti.</p>
 
@@ -280,6 +477,29 @@
         lat: 40.5213481,
         lng: 42.5736366,
         audio: 'audio/herle-ahirlari.mp3',
+		image: 'images/herle-ahirlari.jpg',   // 👈 görsel yolu
+		caption:`
+	<p><strong>Herle Ahırları</strong></p>	
+  <p>Harekât süresince ordunun en büyük sıkıntılarından biri <strong>tifüs</strong> olmuştu. Onlarca, bazı yerlerde yüzlerce asker bu amansız salgın hastalığın pençesine yakalanıyor; ilaçsızlık ve imkânsızlık nedeniyle iki gün gibi çok kısa bir sürede bile hayatını kaybedebiliyordu.</p>
+
+  <p><strong>Allahuekber Dağı’nın zirvesinden Beyköy’e</strong> ulaşan yorgun ve hasta birlikler, köy halkının şefkatli çabalarına sığındı. Evlerde yer kalmayınca ahırlar boşaltıldı, üzerlerine otlar serildi ve askerlerin bir kısmı bu ahırlara yerleştirildi.</p>
+
+  <p>Köy halkı, askerleri giydirmek ve doyurmak için elindeki her şeyi harcıyor, yaralarını sarmaya çalışıyordu. Savaş ve yoksulluğun aynı anda yaşandığı bu yıllarda, un, yağ ve sudan başka hiçbir şey kalmamıştı.</p>
+
+  <p>Köy halkı, unun önce yağda kızartılıp, sonra su ile karıştırılarak pelte kıvamına getirilmesiyle oluşan, yörede <strong>“herle”</strong> dedikleri mamayı askerlere yediriyordu.</p>
+
+  <p>Donmamak için el ayalarına kamalarını batırdığından kan kaybı yaşayan askerler... Tifüs hastalığına yakalanan askerler... Soğuktan yanmış el ve ayakların sıcak gördüğünde verdiği büyük acıyla şuurları yarı kapalı, aç ve hasta askerler...</p>
+
+  <p>İniltileri arasında, dudaklarından çıkan son söz hep aynıydı:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Herle... herle...”
+  </blockquote>
+
+  <p>diye sayıklıyorlardı. Sesleri ve iniltileri tüm köyü yasa boğuyordu.</p>
+
+  <p><strong>Allahuekber Dağı ve etekleri, en fazla askerin şehit olduğu bölgedir.</strong> Kazılan her yerde bir şehit cesedine rastlamak mümkündür.</p>
+`,
         description: `
   <p>Harekât süresince ordunun en büyük sıkıntılarından biri <strong>tifüs</strong> olmuştu. Onlarca, bazı yerlerde yüzlerce asker bu amansız salgın hastalığın pençesine yakalanıyor; ilaçsızlık ve imkânsızlık nedeniyle iki gün gibi çok kısa bir sürede bile hayatını kaybedebiliyordu.</p>
 
@@ -307,6 +527,49 @@
         lat: 40.5385499,
         lng: 42.5618510,
         audio: 'audio/kurtlar-tepesi.mp3',
+		image: 'images/kurtlar-tepesi.jpg',   // 👈 görsel yolu
+		caption:`
+	<p><strong>Kurtlar Tepesi</strong></p>	
+  <p><strong>Yirmi dört Aralık</strong>’ta Sarıkamış’a doğru yürüyen askerlerimiz, güneşin batışıyla birlikte dağa tırmanmaya başladı.</p>
+
+  <p>Geceyle birlikte şiddeti artan tipi, her kar tanesini montsuz, botsuz erin bedenine kamçı gibi vururken, artık kurtların sesi bile duyulmaz olmuştu. Böylesine şiddetli bir soğuktan onlar bile korkmuş, inlerine çekilmişti.</p>
+
+  <p><strong>Onbaşı Mustafa</strong>, avazı çıktığı kadar bağırdı:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Takım bir araya toplan!..”
+  </blockquote>
+
+  <p>On iki kişilik takımından dokuz kişi kalmıştı. Arka arkaya olduklarından hemen yanaşıverdiler birbirlerine. Rüzgârın ürpertici uğultusuyla bir bekleyiş başladı. Onbaşı Mustafa, erlerine sesleniyordu:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Ha gayret yiğitler; az kaldı, az kaldı sabaha, varacağız Sarıkamış’a!..”
+  </blockquote>
+
+  <p>Önce az da olsa iniltiler geliyordu kulağına, fakat gecenin sonuna doğru onlar da kesildi.</p>
+
+  <p>Mustafa, günün ilk ışıklarıyla birlikte o korkunç manzarayla karşı karşıya kaldı. Takımındaki tüm erler, buzdan bir heykele dönmüştü. Bazılarının yüzünde hâlâ o keskin bakışlar dururken, bazıları derin bir uykuda gibiydi.</p>
+
+  <p>Bu korkunç manzaranın şokunu atlatmaya çalışırken, yerinden kımıldayamadığını fark etti. Katılaşmış bacaklarıyla zorladı yerinden kalkmak için kendini, yine olmadı.</p>
+
+  <p>Derken, hemen dibinde bir hırıltı duydu... Hayır, hayır, bu olmamalıydı! O, bu topraklara düşmana mermi sıkmaya, gerekirse göğsünü siper etmeye gelmişti. Şimdi ise karşısında, keskin dişlerini çıkarmış, ağzından buharlar çıkaran, salyası beyaz karlara damlayan bir kurt vardı...</p>
+
+  <p>Kurt, erlerden birinin donmuş bedenini dişledi hemen... O yiğidin bedeni öyle bir donmuştu ki, kurt bile dişlerini geçiremedi! Onbaşı Mustafa’nın içi sızladı bu manzara karşısında. Korkmuyordu, ama yakıştıramıyordu bu sonu Mehmet’ine.</p>
+
+  <p>Güç bela tüfeğini aldı eline. Onun hareketlendiğini gören kurt, bu kez ona doğruldu. Bir an göz göze geldiler.</p>
+
+  <p>Asıldı tetiğe, olmadı... Bir daha asıldı, yine olmadı!.. Kımıldatamadı parmağını; sanki parmağı kendisinden değildi, sadece bir sızı hissediyordu...</p>
+
+  <p>Çekemediği tetiği yerine, dudaklarından şu söz döküldü:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #8b0000; font-weight: bold;">
+    “Allahuekber!..”
+  </blockquote>
+
+  <p>Sanki kurt da bunu demesini bekler gibi atladı üzerine ve vahşi dişlerini onun nurdan bedenine geçirdi...</p>
+
+  <p>Hiç acı hissetmiyordu. Kurdun diş vurduğu yerden tatlı bir sıcaklık yayıldı bedenine... O sıcaklık bir yorgan oldu kendisine; sanki sıcak bir yorgan altında <strong>uykuya daldı...</strong></p>
+`,
         description: `
   <p><strong>Yirmi dört Aralık</strong>’ta Sarıkamış’a doğru yürüyen askerlerimiz, güneşin batışıyla birlikte dağa tırmanmaya başladı.</p>
 
@@ -354,6 +617,41 @@
         lat: 40.5632661,
         lng: 42.5325682,
         audio: 'audio/kardan-mezarlar.mp3',
+		image: 'images/kardan-mezarlar.jpg',   // 👈 görsel yolu
+		caption:`
+	<p><strong>Kardan Mezarlar</strong></p>	
+  <p>Uzun yolculuk… Açlık… Çatışma… Tifüs... Bazı askerlerin acı ve ağrı iniltileri birbirine karışıyor; ortaya korkunç bir hüzün nağmesi çıkıyordu. Sarıkamış’a az kalmıştı.</p>
+
+  <p>Top yolu üzerinde Ruslarla girilen çatışmada bazı askerler kolundan veya bacağından yaralanmıştı. Yaraları ilk başlarda çok ağır değildi. Fakat ilaçsız ve gıdasız geçen bu zorlu yolculuk takatlerini tüketmişti.</p>
+
+  <p>Bazıları bacağından yaralıydı; iki arkadaşı, iki koluna girmiş, ona destek oluyordu. Geceye doğru, soğuğun ve kan kaybının etkisiyle fenalaşan askerlerin bilinci tek tek kapanıyor ve oldukları yerde yığılıp kalıyorlardı.</p>
+
+  <p>Bir asker, telaşlı bir hâlde komutanının yanına gitti. Hem mahcup, hem ağlamaklıydı:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Komutanım, arkadaşlarımız bayıldılar; taşıyamıyoruz onları. Bizim ellerimiz soğuktan uyuşuyor, tutamıyoruz.”
+  </blockquote>
+
+  <p>Gözleri dolmuştu komutanın. Yutkundu ve çaresizce arkada yere yığılmış askerlere baktı. Hâlâ yaşıyorlardı ama onlarla devam edemezlerdi. Yürüyüş yavaşlarsa, bütün askerler donabilirdi.</p>
+
+  <p>Gözlerini yumdu komutan ve titreyen bir sesle emir verdi askerlere:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #8b0000; font-weight: bold;">
+    “Onları gömün kar altına. Kurtlar bulup parçalamasın!”
+  </blockquote>
+
+  <p>Bu emir üzerine çaresiz kalan askerler, birer kar kristali olup rüzgâra karışan gözyaşları ile karın altına diri diri gömdüler arkadaşlarını, can yoldaşlarını... Yürekleri parçalanarak, gözyaşlarını içlerine akıtarak onları, daha ölmeden, bembeyaz bir şehadete teslim ettiler.</p>
+
+  <hr>
+
+  <p><strong>Kurmay Subay Şerif Bey</strong> Sarıkamış’taki durumu şöyle anlatıyor:</p>
+
+  <blockquote style="margin-left: 10px; font-style: italic; color: #444;">
+    “Yol kenarında karların içine çömelmiş bir asker, bir yığın karı kollarıyla kucaklamış, titreyip feryat ederek dişleriyle kemiriyordu. Kaldırıp yola sevk etmek istedim. Ama ne yolu, ne yoldaşı, ne de gardaşı düşünecek hâldeydi yiğidimiz! Beni hiç görmedi, zavallı çıldırmıştı. Vatanın içinde bulunmasından sebep çektiği kahır, ağır gelmişti.”<br><br>
+
+    “Bu suretle şu lanetli buzullar içinde belki on bin kişiden fazla insanı bir günde karların altında bıraktık ve geçtik.”
+  </blockquote>
+`,
         description: `
   <p>Uzun yolculuk… Açlık… Çatışma… Tifüs... Bazı askerlerin acı ve ağrı iniltileri birbirine karışıyor; ortaya korkunç bir hüzün nağmesi çıkıyordu. Sarıkamış’a az kalmıştı.</p>
 
@@ -392,9 +690,13 @@
 
     // 3) ALTTAKİ BİLGİ KUTUSU ELEMANLARINI SEÇ
     var infoTitleEl = document.getElementById('info-title');
-    var infoTextEl = document.getElementById('info-text');
-    var audioEl = document.getElementById('info-audio');
-    var audioSourceEl = document.getElementById('info-audio-source');
+	var infoTextEl = document.getElementById('info-text');
+	var audioEl = document.getElementById('info-audio');
+	var audioSourceEl = document.getElementById('info-audio-source');
+	var imageEl = document.getElementById('info-image');
+	var captionEl = document.getElementById('info-caption');
+	var mediaBox = document.getElementById('info-media');
+
 
     // 4) HER NOKTA İÇİN HARİTAYA İŞARETÇİ EKLE
     points.forEach(function (p) {
@@ -404,25 +706,49 @@
       marker.bindTooltip(p.name, {
         permanent: true,
         direction: 'right',
-		offset: [0, -15]
+		offset: [0, -15],
+		className: 'point-label'
       });
 
-      // Tıklandığında:
-      marker.on('click', function () {
-        // Başlık ve açıklama metnini güncelle
-        infoTitleEl.textContent = p.name;
-        infoTextEl.innerHTML = p.description;
+      // Eğer bu noktanın görseli varsa, popup HTML'ini hazırla
+	  if (p.image) {
+		var popupHtml = `
+		  <div class="map-image-popup">
+			<img src="${p.image}" alt="${p.name}">
+			${p.caption ? `<div class="map-image-caption">${p.caption}</div>` : ''}
+		  </div>
+		`;
 
-        // Ses dosyasını güncelle
-        audioSourceEl.src = p.audio;
-        audioEl.style.display = 'block'; // görünür yap
-        audioEl.load();                  // yeni dosyayı yükle
-        audioEl.play().catch(function (err) {
-          // Otomatik oynatma engellenirse sorun değil, kullanıcı Play'e basar
-          console.log('Otomatik oynatma engellendi:', err);
-        });
-      });
-    });
+	marker.bindPopup(popupHtml, 
+	{
+		  offset: [250, 0],   // marker ile kutu arası mesafe
+		  closeButton: true,
+		  autoPan: true,
+		  maxWidth: 400,
+		  minWidth: 400,
+		  className: 'map-popup-wide'
+	});
+	}
+
+	  // Tıklanınca: alttaki metin + ses + popup
+	  marker.on('click', function () {
+		// Başlık ve açıklama (alt kutu)
+		infoTitleEl.textContent = p.name;
+		infoTextEl.innerHTML = p.description;
+
+		// Ses
+		audioSourceEl.src = p.audio;
+		audioEl.style.display = 'block';
+		audioEl.load();
+		audioEl.play().catch(() => {});
+
+		// Eğer görsel varsa popup aç
+		if (p.image) {
+		  marker.openPopup();
+		}
+	  });
+	});
+
   </script>
 </body>
 </html>
